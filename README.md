@@ -20,3 +20,6 @@ node -e 'const {convert,pretty}=require("./convert.js");console.log(pretty(conve
 
 ## الترخيص
 استخدام شخصي وتجاري حر. من VIZORA — volex131@gmail.com
+
+## النسخة على بلوجر
+https://vizora-unit-converter.blogspot.com/
