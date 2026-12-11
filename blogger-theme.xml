@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html b:version='2' class='v2' dir='rtl' lang='ar' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
+<head>
+<meta charset='utf-8'/>
+<meta content='width=device-width,initial-scale=1' name='viewport'/>
+<title>محوّل الوحدات — VIZORA</title>
+<b:skin><![CDATA[]]></b:skin>
+<style>/*<![CDATA[*/
+
+:root{--bg:#f5f7fa;--card:#fff;--ink:#152029;--muted:#5d6c7a;--accent:#20507a;--line:#e2e8ee}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+.wrap{max-width:720px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:1.45rem;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:.88rem;color:var(--muted);margin-bottom:4px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer;font:inherit}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.out{margin-top:16px;background:#eef4fa;border-radius:12px;padding:14px 16px;font-size:1.05rem}
+.big{font-size:1.6rem;font-weight:700;color:var(--accent)}
+.note{color:var(--muted);font-size:.85rem;margin-top:6px}
+
+.ad-slot{display:none}.ad-slot.on{display:block;max-width:420px;margin:14px auto;min-height:60px;text-align:center;overflow:hidden}
+.preview-note{background:#fff7e6;border:1px solid #f0d9a8;color:#7a5310;border-radius:10px;padding:10px 14px;font-size:.9rem;margin:12px 0}
+/*]]>*/</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>محوّل الوحدات</h1>
+  <p class="sub">تحويل فوري بين وحدات الطول والوزن والحرارة والمساحة والسرعة.</p>
+</header>
+<div class="ad-slot" data-slot="top"></div>
+
+<main>
+
+<div class="wrap">
+  <h1>محوّل الوحدات</h1>
+  <p class="sub">حوّل بين وحدات الطول والوزن والحرارة والمساحة والسرعة — نتيجة فورية بدون إنترنت.</p>
+  <div class="card">
+    <div class="tabs" id="tabs"></div>
+    <div class="grid">
+      <div><label for="val">القيمة</label><input id="val" type="number" step="any" value="1" inputmode="decimal"/></div>
+      <div><label for="from">من</label><select id="from"></select></div>
+      <div><label for="to">إلى</label><select id="to"></select></div>
+    </div>
+    <div class="out"><span id="res" class="big">—</span> <span id="unit"></span><div class="note" id="note"></div></div>
+  </div>
+  
+</div>
+
+
+
+</main>
+<div class="ad-slot" data-slot="bottom"></div>
+<footer>
+  <p>من <b>VIZORA</b> — الكود الكامل على GitHub: <a href='https://github.com/volex960/unit-converter'>https://github.com/volex960/unit-converter</a></p>
+  <p>محتاج موقع أو بوت أو فيديو لمشروعك؟ كلّم VIZORA — volex131@gmail.com</p>
+</footer>
+</div>
+<script>/*<![CDATA[*/
+// وحدات القياس — الأساس: كل وحدة لها معامل تحويل لوحدة الأساس في نفس العائلة
+var FAMILIES = {
+  length: { name: 'الطول', base: 'متر', units: { 'مليمتر': 0.001, 'سنتيمتر': 0.01, 'متر': 1, 'كيلومتر': 1000, 'بوصة': 0.0254, 'قدم': 0.3048, 'ياردة': 0.9144, 'ميل': 1609.344 } },
+  weight: { name: 'الوزن', base: 'كيلوجرام', units: { 'جرام': 0.001, 'كيلوجرام': 1, 'طن': 1000, 'أونصة': 0.028349523125, 'رطل': 0.45359237 } },
+  temp: { name: 'الحرارة', base: 'مئوية', units: { 'مئوية': 1, 'فهرنهايت': 1, 'كلفن': 1 } },
+  area: { name: 'المساحة', base: 'متر مربع', units: { 'سنتيمتر مربع': 0.0001, 'متر مربع': 1, 'كيلومتر مربع': 1000000, 'فدان': 4200.83, 'قيراط': 175.0, 'هكتار': 10000 } },
+  speed: { name: 'السرعة', base: 'كم/ساعة', units: { 'متر/ثانية': 3.6, 'كم/ساعة': 1, 'ميل/ساعة': 1.609344, 'عقدة': 1.852 } }
+};
+function toBase(family, unit, value) {
+  if (family === 'temp') {
+    if (unit === 'فهرنهايت') return (value - 32) * 5 / 9;
+    if (unit === 'كلفن') return value - 273.15;
+    return value;
+  }
+  return value * FAMILIES[family].units[unit];
+}
+function fromBase(family, unit, base) {
+  if (family === 'temp') {
+    if (unit === 'فهرنهايت') return base * 9 / 5 + 32;
+    if (unit === 'كلفن') return base + 273.15;
+    return base;
+  }
+  return base / FAMILIES[family].units[unit];
+}
+function convert(family, from, to, value) {
+  var v = Number(value);
+  if (!isFinite(v)) return NaN;
+  return fromBase(family, to, toBase(family, from, v));
+}
+function pretty(n) {
+  if (!isFinite(n)) return '—';
+  var a = Math.abs(n);
+  if (a !== 0 && (a < 0.001 || a >= 1e9)) return n.toExponential(4);
+  return String(Math.round(n * 1e6) / 1e6);
+}
+if (typeof module !== 'undefined') module.exports = { FAMILIES: FAMILIES, convert: convert, pretty: pretty };
+
+(function () {
+  var fam = 'length';
+  var $ = function (id) { return document.getElementById(id); };
+  function fillUnits() {
+    var units = Object.keys(FAMILIES[fam].units);
+    [$('from'), $('to')].forEach(function (sel, i) {
+      sel.innerHTML = '';
+      units.forEach(function (u) { var o = document.createElement('option'); o.value = u; o.textContent = u; sel.appendChild(o); });
+      sel.value = units[i === 0 ? 0 : Math.min(1, units.length - 1)];
+    });
+  }
+  function tabs() {
+    var box = $('tabs'); box.innerHTML = '';
+    Object.keys(FAMILIES).forEach(function (k) {
+      var b = document.createElement('button');
+      b.textContent = FAMILIES[k].name;
+      if (k === fam) b.className = 'on';
+      b.onclick = function () { fam = k; tabs(); fillUnits(); calc(); };
+      box.appendChild(b);
+    });
+  }
+  function calc() {
+    var r = convert(fam, $('from').value, $('to').value, $('val').value);
+    $('res').textContent = pretty(r);
+    $('unit').textContent = $('to').value;
+    $('note').textContent = $('val').value + ' ' + $('from').value + ' = ' + pretty(r) + ' ' + $('to').value;
+  }
+  ['val', 'from', 'to'].forEach(function (id) { $(id).addEventListener('input', calc); $(id).addEventListener('change', calc); });
+  tabs(); fillUnits(); calc();
+})();
+
+/*]]>*/</script>
+</body>
+</html>
