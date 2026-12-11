@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>محوّل الوحدات — VIZORA</title>
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#152029;--muted:#5d6c7a;--accent:#20507a;--line:#e2e8ee}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+.wrap{max-width:720px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:1.45rem;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:.88rem;color:var(--muted);margin-bottom:4px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer;font:inherit}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.out{margin-top:16px;background:#eef4fa;border-radius:12px;padding:14px 16px;font-size:1.05rem}
+.big{font-size:1.6rem;font-weight:700;color:var(--accent)}
+.note{color:var(--muted);font-size:.85rem;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>محوّل الوحدات</h1>
+  <p class="sub">حوّل بين وحدات الطول والوزن والحرارة والمساحة والسرعة — نتيجة فورية بدون إنترنت.</p>
+  <div class="card">
+    <div class="tabs" id="tabs"></div>
+    <div class="grid">
+      <div><label for="val">القيمة</label><input id="val" type="number" step="any" value="1" inputmode="decimal"></div>
+      <div><label for="from">من</label><select id="from"></select></div>
+      <div><label for="to">إلى</label><select id="to"></select></div>
+    </div>
+    <div class="out"><span id="res" class="big">—</span> <span id="unit"></span><div class="note" id="note"></div></div>
+  </div>
+  <div data-slot="bottom" hidden></div>
+</div>
+<script src="convert.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
